@@ -1,69 +1,82 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مترجم برو</title>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>مترجم برو</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <style>
-*{box-sizing:border-box;font-family:var(--font,system-ui,Tahoma,Arial)}body{margin:0;background:linear-gradient(180deg,#f7fbff,#eef6ff);padding:16px 14px 30px;color:#111}
+*{box-sizing:border-box;font-family:var(--font,system-ui,Tahoma,Arial);-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:14px 16px 20px;color:#111;background:radial-gradient(circle at 90% 0,#dbeafe 0,transparent 35%),radial-gradient(circle at 0 100%,#dbeafe 0,transparent 35%),linear-gradient(180deg,#fbfdff,#f2f8ff)}
 body.dark{background:#0f172a;color:#e2e8f0}body.dark .lang,body.dark textarea,body.dark .btn,body.dark #panel,body.dark #dict{background:#1e293b;color:#e2e8f0;border-color:#334155}
-.wrap{max-width:560px;margin:auto}.top{display:flex;justify-content:space-between}h1{text-align:center;color:#1673e6;font-size:50px;margin:4px 0 2px}.sub{text-align:center;color:#667;font-weight:700;margin-bottom:14px}
-.lang{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #dbeafe;border-radius:22px;padding:8px}
-select{flex:1;border:0;background:transparent;font-size:20px;font-weight:800;padding:10px;min-width:0;color:inherit}.swap{width:54px;height:54px;border-radius:50%;border:0;background:#dbeafe;color:#1673e6;font-size:26px}
-textarea,.out{width:100%;min-height:160px;border:1px solid #dbeafe;border-radius:24px;padding:18px;font-size:var(--fs,24px);line-height:1.7;background:#fff;margin-top:12px;resize:vertical;outline:none;color:inherit}
-.out{background:linear-gradient(180deg,#eaf4ff,#dcecff);white-space:pre-wrap}body.dark .out{background:#1e3a5f}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.btn{border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:13px 6px;font-size:18px;font-weight:800;color:inherit}
-.main{width:100%;border:0;border-radius:999px;background:linear-gradient(90deg,#1a86ff,#075fe0);color:#fff;font-size:28px;font-weight:900;padding:16px;margin-top:14px}
-#status{text-align:center;color:#1673e6;font-weight:700;min-height:24px;margin-top:10px}.foot{text-align:center;color:#64748b;font-weight:700;margin-top:16px}
-#dict{display:none;background:#fff;border-radius:22px;padding:16px;margin-top:14px;border:1px solid #dbeafe;line-height:1.8}img#prev{display:none;width:100%;border-radius:20px;margin-top:12px}
-#panel{display:none;background:#fff;border:1px solid #dbeafe;border-radius:24px;padding:16px;margin-top:12px;line-height:2}
-#panel h3{color:#1673e6;margin:14px 0 4px}input[type=range]{width:100%}#panel select{width:100%;border:1px solid #dbeafe;border-radius:14px}
-.counters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.counters div{background:#eaf4ff;border-radius:16px;padding:8px 2px;font-weight:800}body.dark .counters div{background:#334155}
-.counters b{display:block;font-size:22px;color:#1673e6}
+.wrap{max-width:520px;margin:auto;position:relative}
+#gear{position:absolute;top:0;left:0;width:38px;height:38px;border-radius:50%;border:1px solid #dbeafe;background:#ffffffcc;font-size:17px;box-shadow:0 3px 10px #1673e622}
+h1{text-align:center;margin:6px 0 0;font-size:44px;font-weight:900;font-style:italic;background:linear-gradient(90deg,#075fe0,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:#475569;font-weight:700;font-size:14px;margin:2px 0 14px}
+.lang{display:flex;align-items:center;gap:4px;background:#ffffffd9;border:1px solid #dbeafe;border-radius:20px;padding:6px;box-shadow:0 4px 16px #1673e61a}
+select{flex:1;border:0;background:transparent;font-size:17px;font-weight:800;padding:9px 4px;min-width:0;color:inherit;text-align:center}
+.swap{width:48px;height:48px;border-radius:50%;border:0;flex:none;font-size:21px;color:#1673e6;background:radial-gradient(circle at 35% 30%,#fff,#bfdbfe);box-shadow:0 4px 14px #1673e644}
+textarea,.out{width:100%;height:21vh;min-height:132px;border:1px solid #bfdbfe;border-radius:22px;padding:16px;font-size:var(--fs,20px);font-weight:700;line-height:1.6;margin-top:10px;resize:none;outline:none;color:inherit}
+textarea{background:linear-gradient(180deg,#ffffff,#eef6ff)}
+.out{background:linear-gradient(180deg,#dcecff,#bfdbfe);white-space:pre-wrap;overflow:auto}body.dark .out{background:#1e3a5f}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+.btn{border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:11px 4px;font-size:16px;font-weight:900;color:inherit;white-space:nowrap;box-shadow:0 3px 10px #0000000d}
+.btn:active{transform:scale(.96)}
+.ic{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;vertical-align:middle;margin-inline-start:5px;font-size:15px}
+.pink{background:#ffe4e6}.orange{background:#ffedd5}.purple{background:#ede9fe}.green{background:#d1fae5}.blue{background:#dbeafe}.amber{background:#fef3c7}
+.main{width:100%;border:0;border-radius:999px;background:linear-gradient(90deg,#1a86ff,#075fe0);color:#fff;font-size:23px;font-weight:900;padding:14px;margin-top:12px;box-shadow:0 8px 20px #1673e655}
+#status{text-align:center;color:#1673e6;font-weight:700;font-size:13px;min-height:19px;margin-top:6px}
+.foot{text-align:center;color:#64748b;font-weight:700;font-size:14px;margin-top:14px}
+#dict{display:none;background:#fff;border-radius:18px;padding:13px;margin-top:11px;border:1px solid #dbeafe;line-height:1.7;font-size:14px}
+img#prev{display:none;width:100%;border-radius:16px;margin-top:10px}
+#panel{display:none;background:#fffffff2;border:1px solid #bfdbfe;border-radius:22px;padding:15px;margin-top:10px;line-height:1.9;font-size:14px;box-shadow:0 8px 24px #1673e622}
+#panel h3{color:#1673e6;margin:13px 0 4px;font-size:16px}input[type=range]{width:100%}
+#panel select{width:100%;border:1px solid #dbeafe;border-radius:12px;text-align:right}
+.counters{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;text-align:center;font-size:12px}
+.counters div{background:#eaf4ff;border-radius:14px;padding:7px 2px;font-weight:800}body.dark .counters div{background:#334155}
+.counters b{display:block;font-size:18px;color:#1673e6}
 </style></head><body><div class="wrap">
-<div class="top"><button class="btn" onclick="togglePanel()">⚙️ إعدادات</button><button class="btn" onclick="togglePanel();document.getElementById('about').scrollIntoView()">ℹ️ حول</button></div>
+<button id="gear" onclick="togglePanel()">⚙️</button>
 <h1>مترجم برو</h1><div class="sub">ترجمة • قاموس • صوت • صورة • ملف</div>
-
 <div id="panel">
 <h3>📊 عداد النص</h3>
 <div class="counters"><div><b id="cChar">0</b>حرف</div><div><b id="cWord">0</b>كلمة</div><div><b id="cLine">0</b>سطر</div><div><b id="cSent">0</b>جملة</div></div>
-<h3>🔤 الخط</h3>
-حجم الخط: <span id="fsVal">24</span><input type="range" id="fs" min="16" max="40" value="24" oninput="setFont()">
-نوع الخط:<select id="fontSel" onchange="setFont()"><option value="system-ui,Tahoma">الافتراضي</option><option value="Tahoma">Tahoma</option><option value="'Traditional Arabic',serif">عربي كلاسيكي</option><option value="Georgia,serif">Georgia</option></select>
-<h3>🔊 تحكم الصوت</h3>
-سرعة النطق: <span id="rateVal">1</span><input type="range" id="rate" min="0.5" max="2" step="0.1" value="1" oninput="rateVal.textContent=this.value">
-حدة الصوت: <span id="pitchVal">1</span><input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1" oninput="pitchVal.textContent=this.value">
+<h3>🔤 الخط</h3>حجم الخط: <span id="fsVal">20</span><input type="range" id="fs" min="15" max="34" value="20" oninput="setFont()">
+نوع الخط:<select id="fontSel" onchange="setFont()"><option value="system-ui,Tahoma">الافتراضي</option><option value="Tahoma">Tahoma</option><option value="'Traditional Arabic',serif">عربي كلاسيكي</option></select>
+<h3>🔊 تحكم الصوت</h3>السرعة: <span id="rateVal">1</span><input type="range" id="rate" min="0.5" max="2" step="0.1" value="1" oninput="rateVal.textContent=this.value">
+الحدة: <span id="pitchVal">1</span><input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1" oninput="pitchVal.textContent=this.value">
 <button class="btn" onclick="speak()">▶️ تجربة الصوت</button>
-<h3>📁 الملفات</h3>
-<div class="grid"><button class="btn" onclick="downloadTxt()">تنزيل الترجمة</button><button class="btn" onclick="fileIn.click()">رفع ملف</button><button class="btn" onclick="imgIn.click()">رفع صورة</button></div>
-<h3>✨ مميزات</h3>
-<div class="grid"><button class="btn" onclick="document.body.classList.toggle('dark')">🌙 ليلي</button><button class="btn" onclick="showHistory()">🕘 السجل</button><button class="btn" onclick="swap()">⇄ تبديل</button></div>
+<h3>📁 الملفات</h3><div class="grid"><button class="btn" onclick="downloadTxt()">تنزيل الترجمة</button><button class="btn" onclick="fileIn.click()">رفع ملف</button><button class="btn" onclick="imgIn.click()">رفع صورة</button></div>
+<h3>✨ مميزات</h3><div class="grid"><button class="btn" onclick="document.body.classList.toggle('dark')">🌙 ليلي</button><button class="btn" onclick="showHistory()">🕘 السجل</button><button class="btn" onclick="swap()">⇄ تبديل</button></div>
 <div id="history"></div>
-<h3>🛠️ أدوات تطوير</h3>
-<div class="grid"><button class="btn" onclick="testAll()">فحص الأزرار</button><button class="btn" onclick="localStorage.clear();msg('تم مسح البيانات ✓')">مسح البيانات</button><button class="btn" onclick="location.reload()">إعادة تحميل</button></div>
+<h3>🛠️ أدوات تطوير</h3><div class="grid"><button class="btn" onclick="testAll()">فحص الأزرار</button><button class="btn" onclick="localStorage.clear();msg('تم مسح البيانات ✓')">مسح البيانات</button><button class="btn" onclick="location.reload()">إعادة تحميل</button></div>
 <div id="devInfo"></div>
-<h3 id="about">ℹ️ حول التطبيق</h3>
-مترجم برو - الإصدار 2.0<br>ترجمة وقاموس وصوت وصورة وملفات Word و PDF<br>تطوير: <b>مرتضى العصفور</b>
+<h3>ℹ️ حول التطبيق</h3>مترجم برو - الإصدار 2.2<br>ترجمة وقاموس وصوت وصورة وملفات Word و PDF<br>تطوير: <b>مرتضى العصفور</b>
 </div>
-
 <div class="lang"><select id="from"></select><button class="swap" onclick="swap()">⇄</button><select id="to"></select></div>
 <textarea id="inp" oninput="count()" placeholder="اكتب النص هنا...">السلام عليكم</textarea>
 <div class="grid">
-<button class="btn" onclick="clearAll()">مسح ✕</button><button class="btn" onclick="pasteTxt()">لصق 📋</button><button class="btn" onclick="voice()">صوت 🎤</button>
-<button class="btn" onclick="dictionary()">قاموس 📖</button><button class="btn" onclick="fileIn.click()">ملف 📄</button><button class="btn" onclick="imgIn.click()">صورة 🖼️</button>
+<button class="btn" onclick="clearAll()">مسح<span class="ic pink">✕</span></button>
+<button class="btn" onclick="pasteTxt()">لصق<span class="ic orange">📋</span></button>
+<button class="btn" onclick="voice()">صوت<span class="ic purple">🎤</span></button>
+<button class="btn" onclick="dictionary()">قاموس<span class="ic green">📖</span></button>
+<button class="btn" onclick="fileIn.click()">ملف<span class="ic blue">📄</span></button>
+<button class="btn" onclick="imgIn.click()">صورة<span class="ic amber">🖼️</span></button>
 </div>
 <input type="file" id="imgIn" accept="image/*" hidden><input type="file" id="fileIn" accept=".pdf,.docx,.txt" hidden>
 <img id="prev"><div id="status"></div>
 <button class="main" onclick="translateNow()">ترجمة</button>
 <div class="out" id="out">السلام عليكم</div><div id="dict"></div>
-<div class="grid"><button class="btn" onclick="shareTxt()">مشاركة 🔗</button><button class="btn" onclick="copyTxt()">نسخ 📄</button><button class="btn" onclick="speak()">نطق 🔊</button></div>
+<div class="grid">
+<button class="btn" onclick="shareTxt()">مشاركة<span class="ic blue">🔗</span></button>
+<button class="btn" onclick="copyTxt()">نسخ<span class="ic purple">📄</span></button>
+<button class="btn" onclick="speak()">نطق<span class="ic blue">🔊</span></button>
+</div>
 <div class="foot">مرتضى العصفور</div></div>
 <script>
 const langs=[["ar","العربية"],["en","English"],["fr","Français"],["de","Deutsch"],["es","Español"],["tr","Türkçe"],["fa","فارسی"],["ur","اردو"],["ru","Русский"],["zh","中文"],["ja","日本語"],["hi","हिन्दी"]];
 const from=document.getElementById('from'),to=document.getElementById('to'),inp=document.getElementById('inp'),out=document.getElementById('out'),st=document.getElementById('status');
 langs.forEach(l=>{from.add(new Option(l[1],l[0]));to.add(new Option(l[1],l[0]))});from.value='ar';to.value='en';
 function msg(t){st.textContent=t}
-function togglePanel(){let p=document.getElementById('panel');p.style.display=p.style.display=='block'?'none':'block'}
-function count(){let t=inp.value;cChar.textContent=t.length;cWord.textContent=t.trim()?t.trim().split(/\s+/).length:0;cLine.textContent=t?t.split('\n').length:0;cSent.textContent=(t.match(/[.!؟?。]/g)||[]).length}
+function togglePanel(){let p=document.getElementById('panel');p.style.display=p.style.display=='block'?'none':'block';count()}
+function count(){let t=inp.value;cChar.textContent=t.length;cWord.textContent=t.trim()?t.trim().split(/\s+/).length:0;cLine.textContent=t?t.split('\n').length:0;cSent.textContent=(t.match(/[.!؟?]/g)||[]).length}
 function setFont(){document.documentElement.style.setProperty('--fs',fs.value+'px');document.documentElement.style.setProperty('--font',fontSel.value);fsVal.textContent=fs.value}
 function swap(){let a=from.value;from.value=to.value;to.value=a;let b=inp.value;inp.value=out.textContent;out.textContent=b;count()}
 function clearAll(){inp.value='';out.textContent='';count();msg('')}
@@ -75,13 +88,13 @@ function showHistory(){let h=JSON.parse(localStorage.getItem('hist')||'[]');hist
 async function dictionary(){let w=inp.value.trim().split(/\s+/)[0];if(!w)return;msg('جاري البحث بالقاموس...');let d=document.getElementById('dict');d.style.display='block';
 try{let en=w;if(from.value!='en'){let old=to.value;to.value='en';en=(await trChunk(w)).split(/\s+/)[0];to.value=old}
 let r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(en));let j=await r.json();let e=j[0];
-d.innerHTML='<b style="font-size:24px">'+e.word+'</b> '+(e.phonetic||'')+'<br>'+e.meanings.map(m=>'<b>'+m.partOfSpeech+'</b>: '+m.definitions.slice(0,3).map(x=>x.definition).join('؛ ')).join('<br>');msg('')}catch(e){d.textContent='ما لكيت تعريف لهاي الكلمة';msg('')}translateNow()}
+d.innerHTML='<b style="font-size:19px">'+e.word+'</b> '+(e.phonetic||'')+'<br>'+e.meanings.map(m=>'<b>'+m.partOfSpeech+'</b>: '+m.definitions.slice(0,3).map(x=>x.definition).join('؛ ')).join('<br>');msg('')}catch(e){d.textContent='ما لكيت تعريف لهاي الكلمة';msg('')}translateNow()}
 function voice(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return msg('الصوت يحتاج إذن مايك');let r=new SR();r.lang=from.value=='ar'?'ar-IQ':'en-US';msg('🎤 اسمعك... تكلم هسه');r.onresult=e=>{inp.value=e.results[0][0].transcript;count();translateNow()};r.onerror=()=>msg('ما سمعت صوت');r.start()}
 function speak(){let u=new SpeechSynthesisUtterance(out.textContent);u.lang=to.value=='ar'?'ar-SA':'en-US';u.rate=rate.value;u.pitch=pitch.value;speechSynthesis.speak(u)}
 async function copyTxt(){await navigator.clipboard.writeText(out.textContent);msg('تم النسخ ✓')}
 async function shareTxt(){if(navigator.share)await navigator.share({text:out.textContent});else copyTxt()}
 function downloadTxt(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.textContent],{type:'text/plain'}));a.download='الترجمة.txt';a.click()}
-function testAll(){devInfo.innerHTML='الإنترنت: '+(navigator.onLine?'✅':'❌')+'<br>المايك: '+((window.SpeechRecognition||window.webkitSpeechRecognition)?'✅':'❌')+'<br>النطق: '+(window.speechSynthesis?'✅':'❌')+'<br>المشاركة: '+(navigator.share?'✅':'نسخ بديل')}
+function testAll(){devInfo.innerHTML='الإنترنت: '+(navigator.onLine?'✅':'❌')+'<br>المايك: '+((window.SpeechRecognition||window.webkitSpeechRecognition)?'✅':'❌')+'<br>النطق: '+(window.speechSynthesis?'✅':'❌')}
 document.getElementById('imgIn').onchange=async e=>{let f=e.target.files[0];if(!f)return;let prev=document.getElementById('prev');prev.src=URL.createObjectURL(f);prev.style.display='block';msg('جاري قراءة الصورة...');
 try{let r=await Tesseract.recognize(f,'ara+eng',{logger:m=>{if(m.status=='recognizing text')msg('قراءة الصورة '+Math.round(m.progress*100)+'%')}});inp.value=r.data.text.trim();count();msg('تم استخراج النص ✓');translateNow()}catch(x){msg('فشلت قراءة الصورة')}};
 document.getElementById('fileIn').onchange=async e=>{let f=e.target.files[0];if(!f)return;msg('جاري قراءة الملف: '+f.name);try{let text='';
