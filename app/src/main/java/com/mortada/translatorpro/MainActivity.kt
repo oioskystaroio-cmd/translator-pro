@@ -92,7 +92,7 @@ class MainActivity:AppCompatActivity(),TextToSpeech.OnInitListener{
     .getJSONObject(0).getString("definition")
    runOnUiThread{result.text="$w  $ph\n\n$def"}}catch(e:Exception){
    runOnUiThread{result.text="القاموس للإنجليزي فقط، اكتب كلمة إنجليزية واحدة"}}}.start()}
- override fun onActivityResult(req:Int,res:Int,data:Intent?){super.onActivityResult(req,[STRIPPED]
+ override fun onActivityResult(req:Int,res:Int,data:Intent?){super.onActivityResult(req,res,data)
   if(res!=Activity.RESULT_OK||data==null)return
   if(req==1)input.setText(data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.get(0)?:"")
   if(req==3){try{input.setText(contentResolver.openInputStream(data.data!!)!!.bufferedReader().readText())}catch(e:Exception){toast("ما كدرت أقرأ الملف")}}
