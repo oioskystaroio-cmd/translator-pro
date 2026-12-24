@@ -5,7 +5,7 @@ android {
     defaultConfig {
         applicationId = "com.mortada.translatorpro"; minSdk = 24; targetSdk = 35
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "1.0.$versionCode"
+        versionName = "2.4.$versionCode"
     }
     signingConfigs { getByName("debug") { storeFile = rootProject.file("debug.keystore") } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
