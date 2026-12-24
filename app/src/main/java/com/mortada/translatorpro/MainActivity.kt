@@ -78,7 +78,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         langRow.addView(Button(this).apply { text = "⇄"; size(19f); setTextColor(blue); background = bg("#FFFFFF", "#BFDBFE", 99f); stateListAnimator = null
             layoutParams = LinearLayout.LayoutParams(dp(50), dp(50)); setOnClickListener { swap() } })
         langRow.addView(toSp); col.addView(langRow)
-        inp = EditText(this).apply { setText("السلام عليكم"); hint = "اكتب النص هنا..."; size(fontSize); setTextColor(dark); gravity = Gravity.TOP or Gravity.START
+        inp = EditText(this).apply { setText("كيف الحال"); hint = "اكتب النص هنا..."; size(fontSize); setTextColor(dark); gravity = Gravity.TOP or Gravity.START
             background = bg("#FFFFFF", "#EEF6FF"); setPadding(dp(16), dp(14), dp(16), dp(14))
             layoutParams = LinearLayout.LayoutParams(-1, dp(150)).apply { setMargins(0, dp(10), 0, 0) } }
         col.addView(inp)
@@ -129,11 +129,11 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         c5.addView(row(pill("🕘 السجل") { hist.text = getSharedPreferences("app", 0).getString("hist", "السجل فارغ") }, pill("⇄ تبديل اللغات") { swap() }))
         c5.addView(hist); col.addView(c5)
         val c6 = card("🛠️ أدوات تطوير"); val dev = label("", 13f)
-        c6.addView(row(pill("فحص الأزرار") { dev.text = "النطق: ${if (ttsReady) "✅" else "❌"}\nالإصدار: 3.1 أصلي" },
+        c6.addView(row(pill("فحص الأزرار") { dev.text = "النطق: ${if (ttsReady) "✅" else "❌"}\nالإصدار: 3.2 أصلي" },
                        pill("مسح البيانات") { getSharedPreferences("app", 0).edit().clear().apply(); toast("تم المسح ✓") }))
         c6.addView(dev); col.addView(c6)
         val c7 = card("ℹ️ حول التطبيق")
-        c7.addView(label("مترجم برو - الإصدار 3.1\nترجمة وقاموس وصوت وصورة وملفات Word و PDF\nتطوير: مرتضى العصفور", 13f)); col.addView(c7)
+        c7.addView(label("مترجم برو - الإصدار 3.2\nترجمة وقاموس وصوت وصورة وملفات Word و PDF\nتطوير: مرتضى العصفور", 13f)); col.addView(c7)
         return ScrollView(this).apply { background = bg("#FBFDFF", "#EEF6FF", 0f); addView(col) }
     }
 
@@ -162,6 +162,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 15000; c.readTimeout = 30000
         c.setRequestProperty("User-Agent", "Mozilla/5.0")
+        if (c.responseCode !in 200..299) throw Exception("HTTP " + c.responseCode)
         return c.inputStream.bufferedReader().readText()
     }
     private fun trGoogle(t: String, f: String, to: String): String {
@@ -170,17 +171,34 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         for (i in 0 until parts.length()) sb.append(parts.getJSONArray(i).optString(0))
         return sb.toString()
     }
-    private fun trChunk(t: String, f: String, to: String): String {
-        try { val r = trGoogle(t, f, to); if (r.isNotBlank()) return r } catch (e: Exception) { }
+    private fun trLingva(t: String, f: String, to: String): String {
+        val url = "https://lingva.ml/api/v1/" + f + "/" + to + "/" + URLEncoder.encode(t, "UTF-8")
+        return JSONObject(httpGet(url)).getString("translation")
+    }
+    private fun trMyMemory(t: String, f: String, to: String): String {
         val url = "https://api.mymemory.translated.net/get?q=" + URLEncoder.encode(t, "UTF-8") + "&langpair=" + f + "|" + to
-        return JSONObject(httpGet(url)).getJSONObject("responseData").getString("translatedText")
+        val j = JSONObject(httpGet(url))
+        if (j.optInt("responseStatus") != 200) throw Exception("MyMemory " + j.optInt("responseStatus"))
+        return j.getJSONObject("responseData").getString("translatedText")
+    }
+    private fun trChunk(t: String, f: String, to: String): String {
+        var last: Exception? = null
+        for (engine in listOf({ trGoogle(t, f, to) }, { trLingva(t, f, to) }, { trMyMemory(t, f, to) })) {
+            try { val r = engine(); if (r.isNotBlank() && r.trim() != t.trim()) return r } catch (e: Exception) { last = e }
+        }
+        throw last ?: Exception("كل محركات الترجمة فشلت")
     }
     private fun translate() {
         val t = inp.text.toString().trim(); if (t.isEmpty()) return toast("اكتب نص أولاً")
-        if (from() == to()) return toast("اختار لغة ثانية للترجمة")
-        msg("جاري الترجمة...")
+        var f = from(); var to = to()
+        val arabic = t.any { it in '\u0600'..'\u06FF' }
+        val latin = t.any { it in 'a'..'z' || it in 'A'..'Z' }
+        if (arabic && to == "ar") { f = "ar"; to = if (from() == "ar") "en" else from() }
+        if (latin && !arabic && to == "en" && f == "en") { to = "ar" }
+        if (f == to) return toast("اختار لغة ثانية للترجمة")
+        msg("جاري الترجمة من " + f + " إلى " + to + "...")
         pool.execute { try {
-            val res = t.chunked(900).joinToString(" ") { trChunk(it, from(), to()) }
+            val res = t.chunked(900).joinToString(" ") { trChunk(it, f, to) }
             runOnUiThread { out.text = res; status.text = "تمت الترجمة ✓"
                 val p = getSharedPreferences("app", 0)
                 val h = (t + " ← " + res + "\n" + (p.getString("hist", "") ?: "")).lines().take(20).joinToString("\n")
@@ -190,7 +208,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private fun dictionary() {
         val w = inp.text.toString().trim().split(Regex("\\s+")).firstOrNull() ?: return; msg("جاري البحث بالقاموس...")
         pool.execute { try {
-            val en = if (from() == "en") w else trChunk(w, from(), "en").split(Regex("\\s+")).first()
+            val en = if (w.any { it in '\u0600'..'\u06FF' }) trChunk(w, "ar", "en").split(Regex("\\s+")).first() else w
             val j = JSONArray(httpGet("https://api.dictionaryapi.dev/api/v2/entries/en/" + URLEncoder.encode(en, "UTF-8"))).getJSONObject(0)
             val sb = StringBuilder(j.getString("word") + "\n"); val ms = j.getJSONArray("meanings")
             for (i in 0 until ms.length()) { val m = ms.getJSONObject(i); sb.append(m.getString("partOfSpeech")).append(": ")
@@ -208,10 +226,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         if (t.isEmpty()) return toast("ماكو نص للنطق")
         if (!ttsReady) return toast("النطق غير جاهز، جرّب مرة ثانية")
         val arabic = t.any { it in '\u0600'..'\u06FF' }
-        val loc = if (arabic) Locale("ar") else when (to()) {
-            "en" -> Locale.US; "fr" -> Locale.FRENCH; "de" -> Locale.GERMAN; "es" -> Locale("es")
-            "tr" -> Locale("tr"); "ru" -> Locale("ru"); "zh" -> Locale.CHINESE; "ja" -> Locale.JAPANESE
-            "hi" -> Locale("hi"); else -> Locale.US }
+        val loc = if (arabic) Locale("ar") else Locale.US
         var r = tts?.setLanguage(loc)
         if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
             r = tts?.setLanguage(Locale.US)
@@ -256,29 +271,4 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
             val maxSide = 1600
             if (bmp.width > maxSide || bmp.height > maxSide) {
                 val k = maxSide.toFloat() / maxOf(bmp.width, bmp.height)
-                bmp = Bitmap.createScaledBitmap(bmp, (bmp.width * k).toInt(), (bmp.height * k).toInt(), true)
-            }
-            val baos = ByteArrayOutputStream(); bmp.compress(Bitmap.CompressFormat.JPEG, 85, baos)
-            val bytes = baos.toByteArray(); val boundary = "----b" + System.currentTimeMillis()
-            val c = URL("https://api.ocr.space/parse/image").openConnection() as HttpURLConnection
-            c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 20000; c.readTimeout = 60000
-            c.setRequestProperty("apikey", "helloworld")
-            c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary)
-            c.outputStream.use { o -> fun w(s: String) = o.write(s.toByteArray())
-                w("--" + boundary + "\r\nContent-Disposition: form-data; name=\"language\"\r\n\r\nara\r\n")
-                w("--" + boundary + "\r\nContent-Disposition: form-data; name=\"scale\"\r\n\r\ntrue\r\n")
-                w("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"img.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n")
-                o.write(bytes); w("\r\n--" + boundary + "--\r\n") }
-            val j = JSONObject(c.inputStream.bufferedReader().readText())
-            if (j.optBoolean("IsErroredOnProcessing")) throw Exception(j.optString("ErrorMessage"))
-            val text = j.getJSONArray("ParsedResults").getJSONObject(0).getString("ParsedText")
-            if (text.isBlank()) { msg("ما لكيت نص بالصورة"); return@execute }
-            runOnUiThread { inp.setText(text.trim()); status.text = "تم استخراج النص ✓"; translate() }
-        } catch (e: Exception) { msg("فشلت قراءة الصورة: " + (e.message ?: "")) } } }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (setPage.visibility == View.VISIBLE) { setPage.visibility = View.GONE; mainPage.visibility = View.VISIBLE }
-        else super.onBackPressed() }
-    override fun onDestroy() { tts?.stop(); tts?.shutdown(); super.onDestroy() }
-}
+                bmp = Bitmap.createScaledBitmap(bmp, (bmp.width * 
