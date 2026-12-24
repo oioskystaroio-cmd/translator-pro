@@ -1,84 +1,76 @@
-package com.mortada.translatorpro;
+package com.mortada.translatorpro
 
-import android.Manifest;
-import android.app.Activity;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.net.Uri;
-import android.os.Bundle;
-import android.webkit.PermissionRequest;
-import android.webkit.ValueCallback;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 
-public class MainActivity extends Activity {
-    private WebView web;
-    private ValueCallback<Uri[]> fileCallback;
-    private static final int FILE_REQ = 1001;
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
 
-    @Override
-    protected void onCreate(Bundle b) {
-        super.onCreate(b);
-        setContentView(R.layout.activity_main);
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
         }
-        web = findViewById(R.id.webview);
-        WebSettings s = web.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(true);
-        s.setAllowContentAccess(true);
-        s.setMediaPlaybackRequiresUserGesture(false);
-        web.setWebViewClient(new WebViewClient());
-        web.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public void onPermissionRequest(final PermissionRequest request) {
-                runOnUiThread(() -> request.grant(request.getResources()));
+        web = findViewById(R.id.webview)
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.settings.allowFileAccess = true
+        web.settings.allowContentAccess = true
+        web.settings.mediaPlaybackRequiresUserGesture = false
+        web.webViewClient = WebViewClient()
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread { request.grant(request.resources) }
             }
-            @Override
-            public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> callback, FileChooserParams params) {
-                if (fileCallback != null) fileCallback.onReceiveValue(null);
-                fileCallback = callback;
-                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
-                i.addCategory(Intent.CATEGORY_OPENABLE);
-                String[] types = params.getAcceptTypes();
-                if (types != null && types.length > 0 && !types[0].isEmpty()) {
-                    i.setType("*/*");
-                    i.putExtra(Intent.EXTRA_MIME_TYPES, types);
-                } else {
-                    i.setType("*/*");
+            override fun onShowFileChooser(
+                webView: WebView,
+                callback: ValueCallback<Array<Uri>>,
+                params: FileChooserParams
+            ): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                val intent = Intent(Intent.ACTION_GET_CONTENT)
+                intent.addCategory(Intent.CATEGORY_OPENABLE)
+                intent.type = "*/*"
+                val types = params.acceptTypes.filter { it.isNotEmpty() }
+                if (types.isNotEmpty()) {
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, types.toTypedArray())
                 }
-                try {
-                    startActivityForResult(Intent.createChooser(i, "اختر صورة أو ملف"), FILE_REQ);
-                } catch (Exception e) {
-                    fileCallback = null;
-                    return false;
+                return try {
+                    startActivityForResult(Intent.createChooser(intent, "اختر صورة أو ملف"), 1001)
+                    true
+                } catch (e: Exception) {
+                    fileCallback = null
+                    false
                 }
-                return true;
             }
-        });
-        web.loadUrl("file:///android_asset/index.html");
+        }
+        web.loadUrl("file:///android_asset/index.html")
     }
 
-    @Override
-    protected void onActivityResult(int req, int res, Intent data) {
-        super.onActivityResult(req, res, data);
-        if (req == FILE_REQ && fileCallback != null) {
-            Uri[] result = null;
-            if (res == RESULT_OK && data != null && data.getData() != null) {
-                result = new Uri[]{data.getData()};
-            }
-            fileCallback.onReceiveValue(result);
-            fileCallback = null;
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 1001) {
+            val result = if (resultCode == RESULT_OK && data?.data != null) arrayOf(data.data!!) else null
+            fileCallback?.onReceiveValue(result)
+            fileCallback = null
         }
     }
 
-    @Override
-    public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
     }
 }
